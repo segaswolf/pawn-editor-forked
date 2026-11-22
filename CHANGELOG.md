@@ -3,7 +3,7 @@
 All notable changes to this project will be documented in this file.
 
 
-## [Unreleased]
+## [v3.2.9] - 2026-11-22 — Rimpsyche, rerolling one trait, gear copy and paste
 
 ### Added
 - **Rimpsyche support** (requested by LAJ-47FC9). Pawns with a Rimpsyche personality get Rimpsyche's
@@ -13,8 +13,8 @@ All notable changes to this project will be documented in this file.
 - **The implant picker shows what each one changes** (requested by Mik), under its description:
   part efficiency, capacities, pain and stats, the same entries as its info card.
 - **Reroll a single trait or backstory** (requested by Буквально 1984-7). Randomize now lists each
-  trait on its own ("trait: kind") and "backstory - childhood only" / "adulthood only"; right-clicking
-  a trait in Bio rerolls just that one. The other traits stay, skill bonuses follow the change, and
+  trait on its own ("trait: kind") and "backstory - childhood only" / "adulthood only", and
+  right-clicking a trait in Bio offers the same for that one. The other traits stay, skill bonuses follow the change, and
   undo covers it. Gene, forced, proficiency and Isekai traits are not offered, as with "Traits".
 - **Copy and paste gear from Gear > Quick actions** (requested by Буквально 1984-7). Copy a pawn's
   gear, then on another pawn paste all of it or only the apparel, equipment or inventory. You are
