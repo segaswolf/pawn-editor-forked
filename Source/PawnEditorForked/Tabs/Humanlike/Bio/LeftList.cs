@@ -207,13 +207,14 @@ public partial class TabWorker_Bio_Humanlike
 
         if (!Mouse.IsOver(rect)) return;
         TooltipHandler.TipRegion(rect, () => TraitTip(trait, pawn), rect.GetHashCode());
+        // Unity buttons answer any mouse button; which one is only known inside the click, as with the
+        // hotkey picker. A raw MouseDown check never saw the right-click here (Segas, 22 Nov).
         if (Widgets.ButtonImage(rect.RightPartPixels(rect.height).ContractedBy(4), TexButton.Delete))
-            ListingMenu_Trait.RemoveTraitAndRefresh(pawn, trait);
-        else if (Event.current.type == EventType.MouseDown && Event.current.button == 1)
         {
-            Event.current.Use();
-            OpenTraitMenu(pawn, trait);
+            if (Event.current.button == 0) ListingMenu_Trait.RemoveTraitAndRefresh(pawn, trait);
         }
+        else if (Widgets.ButtonInvisible(rect.LeftPartPixels(rect.width - rect.height), false) && Event.current.button == 1)
+            OpenTraitMenu(pawn, trait);
     }
 
     private static string TraitTip(Trait trait, Pawn pawn)
