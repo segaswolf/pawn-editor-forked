@@ -232,7 +232,7 @@ public static partial class PawnEditor
     /// Undo only for the Bio tab: <see cref="PawnSnapshot"/> covers Bio fields, not apparel (Gear) or
     /// relations (Social), and an undo button that restores nothing is worse than none.
     /// </remarks>
-    private static void RunRandomization(string label, Action action)
+    internal static void RunRandomization(string label, Action action)
     {
         var snapshotCovers = selectedPawn != null && curTab == TabGroupDefOf.Humanlike.tabs[0];
         randomizeUndo = snapshotCovers ? new PawnSnapshot(selectedPawn) : null;

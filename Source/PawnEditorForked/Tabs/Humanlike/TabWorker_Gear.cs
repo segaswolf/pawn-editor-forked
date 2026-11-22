@@ -299,43 +299,7 @@ public class TabWorker_Gear : TabWorker<Pawn>
         var itemRect = new Rect(meleeRect.xMax + gap, inRect.y, buttonWidth, inRect.height);
 
         if (Widgets.ButtonText(quickRect, "PawnEditor.QuickActions".Translate()))
-            Find.WindowStack.Add(new FloatMenu(new()
-            {
-                new("PawnEditor.RepairAll".Translate(), () =>
-                {
-                    pawn.apparel.WornApparel.ForEach(a =>
-                        {
-                            a.HitPoints = a.MaxHitPoints;
-                            a.wornByCorpseInt = false;
-                        }
-                    );
-                    pawn.equipment.AllEquipmentListForReading.ForEach(e => e.HitPoints = e.MaxHitPoints);
-                    foreach (var thing in pawn.inventory.innerContainer) thing.HitPoints = thing.MaxHitPoints;
-                    PawnEditor.Notify_PointsUsed();
-                    PawnEditor.RefreshPawnGraphics(pawn);
-                    ClearCaches();
-                }),
-                new("PawnEditor.SetAllTo".Translate("Apparel".Translate().ToLower(), "PawnEditor.FavColor".Translate().ToLower()), () =>
-                {
-                    pawn.apparel.WornApparel.ForEach(a =>
-                        {
-                            if (a.TryGetComp<CompColorable>() != null)
-                            {
-                                if (pawn.story.favoriteColor != null)
-                                {
-                                    a.SetColor(pawn.story.favoriteColor.color);
-                                }
-                                else
-                                {
-                                    Messages.Message("No favourite color found for pawn", MessageTypeDefOf.RejectInput);
-                                }
-                            }
-                        }
-                    );
-                    PawnEditor.RefreshPawnGraphics(pawn);
-                    ClearCaches();
-                })
-            }));
+            Find.WindowStack.Add(new FloatMenu(QuickActions(pawn)));
 
         if (Widgets.ButtonText(apparelRect, "PawnEditor.AddApparel".Translate()))
         {
@@ -364,6 +328,92 @@ public class TabWorker_Gear : TabWorker<Pawn>
                 thingDef => StartNewSession(pawn, thingDef, GearSlot.Possession),
                 ThingCategoryNodeDatabase.RootNode));
         }
+    }
+
+    private static List<FloatMenuOption> QuickActions(Pawn pawn)
+    {
+        var options = new List<FloatMenuOption>
+        {
+            new("PawnEditor.RepairAll".Translate(), () =>
+            {
+                pawn.apparel.WornApparel.ForEach(a =>
+                    {
+                        a.HitPoints = a.MaxHitPoints;
+                        a.wornByCorpseInt = false;
+                    }
+                );
+                pawn.equipment.AllEquipmentListForReading.ForEach(e => e.HitPoints = e.MaxHitPoints);
+                foreach (var thing in pawn.inventory.innerContainer) thing.HitPoints = thing.MaxHitPoints;
+                PawnEditor.Notify_PointsUsed();
+                PawnEditor.RefreshPawnGraphics(pawn);
+                ClearCaches();
+            }),
+            new("PawnEditor.SetAllTo".Translate("Apparel".Translate().ToLower(), "PawnEditor.FavColor".Translate().ToLower()), () =>
+            {
+                pawn.apparel.WornApparel.ForEach(a =>
+                    {
+                        if (a.TryGetComp<CompColorable>() != null)
+                        {
+                            if (pawn.story.favoriteColor != null)
+                            {
+                                a.SetColor(pawn.story.favoriteColor.color);
+                            }
+                            else
+                            {
+                                Messages.Message("No favourite color found for pawn", MessageTypeDefOf.RejectInput);
+                            }
+                        }
+                    }
+                );
+                PawnEditor.RefreshPawnGraphics(pawn);
+                ClearCaches();
+            })
+        };
+        AddGearCopyPaste(options, pawn);
+        return options;
+    }
+
+    /// <summary>Copy this pawn's gear, and paste another's over it: all of it or one part.</summary>
+    private static void AddGearCopyPaste(List<FloatMenuOption> options, Pawn pawn)
+    {
+        options.Add(new("PawnEditor.CopyGear".Translate(), () =>
+        {
+            PawnEditor.Copy(pawn);
+            Messages.Message("PawnEditor.GearCopied".Translate(pawn.Named("PAWN")), MessageTypeDefOf.SilentInput, false);
+        }));
+
+        var source = PawnEditor.CopiedPawn;
+        if (source == null || source == pawn) return;
+        var from = source.Name?.ToStringShort ?? source.LabelShortCap;
+        options.Add(new("PawnEditor.PasteGear".Translate(from), () => AskAndPasteGear(pawn, PawnEditor.GearParts.All, from)));
+        options.Add(new("PawnEditor.PasteGearPart".Translate("Apparel".Translate().ToLower(), from),
+            () => AskAndPasteGear(pawn, PawnEditor.GearParts.Apparel, from)));
+        options.Add(new("PawnEditor.PasteGearPart".Translate("Equipment".Translate().ToLower(), from),
+            () => AskAndPasteGear(pawn, PawnEditor.GearParts.Equipment, from)));
+        options.Add(new("PawnEditor.PasteGearPart".Translate("Inventory".Translate().ToLower(), from),
+            () => AskAndPasteGear(pawn, PawnEditor.GearParts.Inventory, from)));
+    }
+
+    /// <summary>Asks first only when the paste would replace gear the pawn has (there's no undo for gear).</summary>
+    private static void AskAndPasteGear(Pawn pawn, PawnEditor.GearParts parts, string from)
+    {
+        void Paste()
+        {
+            // A half-done edit would be applied to gear the paste just replaced.
+            editSession?.Cancel();
+            editSession = null;
+            PawnEditor.Paste(pawn, parts);
+            ClearCaches();
+            Messages.Message("PawnEditor.GearPasted".Translate(from, pawn.Named("PAWN")), MessageTypeDefOf.SilentInput, false);
+        }
+
+        if (!PawnEditor.HasGear(pawn, parts))
+        {
+            Paste();
+            return;
+        }
+        Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
+            "PawnEditor.PasteGear.Confirm".Translate(from, pawn.Named("PAWN")), Paste, destructive: true));
     }
 
     private static void StartNewSession(Pawn pawn, ThingDef thingDef, GearSlot slot)

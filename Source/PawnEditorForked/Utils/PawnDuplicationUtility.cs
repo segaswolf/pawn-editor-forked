@@ -188,6 +188,7 @@ public static partial class PawnEditor
         TraumaIntegrityCompat.CopyData(source, newPawn);
         RJWCompat.CopyData(source, newPawn);
         IsekaiLevelingCompat.CopyData(source, newPawn); // after traits: re-derives the rank trait
+        RimPsycheCompat.CopyData(source, newPawn);      // after traits: the personality reads them
 
         // Miscellaneous fields too small for their own CopyDup_ method
         if (source.guest != null && newPawn.guest != null)

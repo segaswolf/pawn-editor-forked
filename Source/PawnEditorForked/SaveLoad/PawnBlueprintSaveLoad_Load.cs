@@ -195,6 +195,7 @@ public static partial class PawnBlueprintSaveLoad
         PawnEditorProfiler.Measure("Load.Proficiencies", PawnEditorProfiler.Cadence.PerAction,
             () => LoadProficiencies(pawn, root));  // Life Lessons
         IsekaiLevelingCompat.LoadBlueprint(pawn, root); // after traits: re-derives the rank trait
+        RimPsycheCompat.LoadBlueprint(pawn, root);      // after traits: the personality reads them
 
         // Ideo certainty LAST — other steps trigger ideo recalculation
         if (ModsConfig.IdeologyActive && pawn.ideo != null)

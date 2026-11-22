@@ -528,4 +528,16 @@
     <PawnEditor.PasteTraits.UseCopied>Use the copied ones</PawnEditor.PasteTraits.UseCopied>
     <PawnEditor.PasteTraits.Paste>Paste</PawnEditor.PasteTraits.Paste>
     <PawnEditor.TraitKeptTargets>{0} (kept the one it clashed with)</PawnEditor.TraitKeptTargets>
+    <PawnEditor.OneTrait>trait: {0}</PawnEditor.OneTrait>
+    <PawnEditor.OneTrait.RightClick>Right-click to reroll just this trait.</PawnEditor.OneTrait.RightClick>
+    <PawnEditor.OneTraitFailed>Pawn Editor: couldn't find another trait to replace {0}, so it was kept.</PawnEditor.OneTraitFailed>
+    <PawnEditor.ChildhoodBackstory>backstory - childhood only</PawnEditor.ChildhoodBackstory>
+    <PawnEditor.AdulthoodBackstory>backstory - adulthood only</PawnEditor.AdulthoodBackstory>
+    <PawnEditor.CopyGear>Copy gear</PawnEditor.CopyGear>
+    <PawnEditor.GearCopied>Copied the gear of {PAWN_nameDef}. Paste it on another pawn from Gear > Quick actions.</PawnEditor.GearCopied>
+    <PawnEditor.PasteGear>Paste all gear from {0}</PawnEditor.PasteGear>
+    <PawnEditor.PasteGearPart>Paste {0} from {1}</PawnEditor.PasteGearPart>
+    <PawnEditor.GearPasted>Pasted gear from {0} onto {PAWN_nameDef}.</PawnEditor.GearPasted>
+    <PawnEditor.PasteGear.Confirm>This replaces what {PAWN_nameDef} has there with copies of {0}'s gear. Gear changes can't be undone.</PawnEditor.PasteGear.Confirm>
+    <PawnEditor.RimPsyche.Tip>Rimpsyche: edit this pawn's personality in Rimpsyche's own window. Blueprints and duplicates keep the personality.</PawnEditor.RimPsyche.Tip>
 </LanguageData>

@@ -160,6 +160,9 @@ public static partial class PawnEditor
         Find.WindowStack.Add(new Dialog_LoadColony(colonies));
     }
 
+    /// <summary>A tab option's label as the Randomize menu shows it, which is also how repeat finds it.</summary>
+    internal static string RandomizeLabel(string optionLabel) => "PawnEditor.Randomize".Translate() + " " + optionLabel.ToLower();
+
     private static IEnumerable<FloatMenuOption> GetRandomizationOptions()
     {
         if (curTab == null) return System.Linq.Enumerable.Empty<FloatMenuOption>();
@@ -174,7 +177,7 @@ public static partial class PawnEditor
             List<FloatMenuOption> options = curTab.GetRandomizationOptions(selectedPawn)
                 .Select(option =>
                 {
-                    var label = "PawnEditor.Randomize".Translate() + " " + option.Label.ToLower();
+                    var label = RandomizeLabel(option.Label);
                     return new FloatMenuOption(label, () => RunRandomization(label, option.action));
                 }).ToList();
             return options as IEnumerable<FloatMenuOption>;

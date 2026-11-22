@@ -75,7 +75,8 @@ public partial class TabWorker_Bio_Humanlike
         var header = DrawStackHeader(ref viewRect, "Traits".Translate());
         if (Widgets.ButtonText(header.TakeRightPart(SectionAddButtonWidth), AddLabel))
             Find.WindowStack.Add(new ListingMenu_Trait(pawn));
-        DrawTraitCopyPaste(header, pawn);
+        DrawTraitCopyPaste(ref header, pawn);
+        DrawRimPsycheButton(ref header, pawn);
 
         var rect = TakeStackRect(ref viewRect, traitsLastHeight);
         var traits = pawn.story.traits.allTraits;
@@ -87,7 +88,7 @@ public partial class TabWorker_Bio_Humanlike
     }
 
     /// <summary>Copy and paste icons, left of "Add". See <see cref="TraitClipboard"/>.</summary>
-    private static void DrawTraitCopyPaste(Rect header, Pawn pawn)
+    private static void DrawTraitCopyPaste(ref Rect header, Pawn pawn)
     {
         var size = header.height;
         var paste = header.TakeRightPart(size + 4f).LeftPartPixels(size);
@@ -111,6 +112,16 @@ public partial class TabWorker_Bio_Humanlike
         if (Widgets.ButtonImage(paste, TexButton.Paste))
             AskAndPasteTraits(pawn);
         TooltipHandler.TipRegion(paste, "PawnEditor.PasteTraits.Tip".Translate(TraitClipboard.CopiedFrom));
+    }
+
+    /// <summary>Rimpsyche's own personality button, left of copy. It opens Rimpsyche's window.</summary>
+    private static void DrawRimPsycheButton(ref Rect header, Pawn pawn)
+    {
+        if (!RimPsycheCompat.HasPsyche(pawn)) return;
+        var size = header.height;
+        var rect = header.TakeRightPart(size + 4f).LeftPartPixels(size);
+        if (RimPsycheCompat.DrawEditButton(rect, pawn))
+            TooltipHandler.TipRegion(rect, "PawnEditor.RimPsyche.Tip".Translate());
     }
 
     /// <summary>
@@ -195,9 +206,33 @@ public partial class TabWorker_Bio_Humanlike
         Widgets.Label(new Rect(rect.x + 5f, rect.y, rect.width - 10f, rect.height), trait.LabelCap);
 
         if (!Mouse.IsOver(rect)) return;
-        TooltipHandler.TipRegion(rect, () => trait.TipString(pawn), rect.GetHashCode());
+        TooltipHandler.TipRegion(rect, () => TraitTip(trait, pawn), rect.GetHashCode());
         if (Widgets.ButtonImage(rect.RightPartPixels(rect.height).ContractedBy(4), TexButton.Delete))
             ListingMenu_Trait.RemoveTraitAndRefresh(pawn, trait);
+        else if (Event.current.type == EventType.MouseDown && Event.current.button == 1)
+        {
+            Event.current.Use();
+            OpenTraitMenu(pawn, trait);
+        }
+    }
+
+    private static string TraitTip(Trait trait, Pawn pawn)
+    {
+        var tip = trait.TipString(pawn);
+        return RerollableTraits(pawn).Contains(trait)
+            ? tip + "\n\n" + "PawnEditor.OneTrait.RightClick".Translate().Colorize(ColoredText.SubtleGrayColor)
+            : tip;
+    }
+
+    /// <summary>Right-click on a trait: reroll just that one. Runs like a Randomize entry, so undo covers it.</summary>
+    private static void OpenTraitMenu(Pawn pawn, Trait trait)
+    {
+        if (!RerollableTraits(pawn).Contains(trait)) return;
+        var label = PawnEditor.RandomizeLabel(RerollTraitLabel(trait));
+        Find.WindowStack.Add(new FloatMenu(new List<FloatMenuOption>
+        {
+            new(label, () => PawnEditor.RunRandomization(label, () => RerollTrait(pawn, trait))),
+        }));
     }
 
     private static float WidthGetter(Trait trait) => Text.CalcSize(trait.LabelCap).x + 10f;

@@ -15,6 +15,8 @@ public partial class TabWorker_Bio_Humanlike
     private const int MaxTraitFillAttempts = 20;
     // With Biotech, vanilla only gives sexuality traits from this age.
     private const int SexualityTraitAge = 13;
+    // The three vanilla checks against (PawnGenerator.TryGenerateSexualityTraitFor), by defName.
+    private static readonly HashSet<string> SexualityTraitNames = new() { "Gay", "Bisexual", "Asexual" };
 
     public override IEnumerable<FloatMenuOption> GetRandomizationOptions(Pawn pawn)
     {
@@ -27,8 +29,16 @@ public partial class TabWorker_Bio_Humanlike
         // Separate option, so the plain "Traits" reroll never touches backstory-forced traits.
         if (HasBackstoryForcedTraits(pawn) || ProgressionEducationCompat.HasProficiencies(pawn))
             yield return new("PawnEditor.TraitsIncludingForced".Translate(), () => RandomizeTraits(pawn, true));
+        // One entry per trait the reroll may touch; the others stay as they are.
+        foreach (var trait in RerollableTraits(pawn))
+            yield return new(RerollTraitLabel(trait), () => RerollTrait(pawn, trait));
         yield return new("Skills".Translate(), () => RandomizeSkills(pawn));
         yield return new("Backstory".Translate(), () => RandomizeBackstory(pawn));
+        if (pawn.story.Childhood != null && pawn.story.Adulthood != null)
+        {
+            yield return new("PawnEditor.ChildhoodBackstory".Translate(), () => RandomizeBackstory(pawn, BackstorySlot.Childhood));
+            yield return new("PawnEditor.AdulthoodBackstory".Translate(), () => RandomizeBackstory(pawn, BackstorySlot.Adulthood));
+        }
         if (VAspirECompat.Active && VAspirECompat.GetFulfillmentNeed(pawn) is { } fulfillment)
             yield return new("PawnEditor.Aspirations".Translate(), () => VAspirECompat.ReinitializeAspirations(fulfillment));
     }
@@ -98,12 +108,15 @@ public partial class TabWorker_Bio_Humanlike
         }
     }
 
-    public static void RandomizeBackstory(Pawn pawn)
+    public static void RandomizeBackstory(Pawn pawn) => RandomizeBackstory(pawn, null);
+
+    /// <param name="only">Rerolls just this slot; null rerolls both.</param>
+    internal static void RandomizeBackstory(Pawn pawn, BackstorySlot? only)
     {
         // A new backstory rerolls skills: keep the passions and levels the user set.
         var skills = SnapshotSkills(pawn);
-        if (pawn.story.adulthood != null) RefillBackstorySlot(pawn, BackstorySlot.Adulthood);
-        if (pawn.story.childhood != null) RefillBackstorySlot(pawn, BackstorySlot.Childhood);
+        if (only != BackstorySlot.Childhood && pawn.story.adulthood != null) RefillBackstorySlot(pawn, BackstorySlot.Adulthood);
+        if (only != BackstorySlot.Adulthood && pawn.story.childhood != null) RefillBackstorySlot(pawn, BackstorySlot.Childhood);
         RestoreSkills(pawn, skills);
     }
 
@@ -228,6 +241,64 @@ public partial class TabWorker_Bio_Humanlike
         // Proficiencies are schooling, not personality: only the forced reroll touches them (within their track).
         if (includeForced) ProgressionEducationCompat.RandomizeProficiencies(pawn);
         AddSexualityTraits(pawn);
+    }
+
+    /// <summary>Traits a single reroll may swap: the ones the plain "Traits" reroll would remove.</summary>
+    internal static List<Trait> RerollableTraits(Pawn pawn)
+    {
+        if (pawn?.story?.traits?.allTraits == null) return new List<Trait>();
+        var kept = KeptTraits(pawn, false);
+        return pawn.story.traits.allTraits.Where(trait => !kept.Contains(trait)).ToList();
+    }
+
+    internal static string RerollTraitLabel(Trait trait) => "PawnEditor.OneTrait".Translate(trait.LabelCap);
+
+    /// <summary>
+    /// Swaps one trait for a random one and leaves the rest alone. Goes through the trait menu's path, so
+    /// skill bonuses follow the change like a manual add or remove. A sexuality trait rerolls the sexuality.
+    /// </summary>
+    internal static void RerollTrait(Pawn pawn, Trait trait)
+    {
+        if (pawn?.story?.traits?.allTraits.Contains(trait) != true) return;
+        var rerolled = false;
+        ListingMenu_Trait.ApplyTraitDeltaAndRefresh(pawn, () =>
+        {
+            pawn.story.traits.RemoveTrait(trait, true);
+            rerolled = IsSexualityTrait(trait.def) ? RerollSexuality(pawn, trait.def) : GainOtherTrait(pawn, trait.def);
+            if (!rerolled) pawn.story.traits.GainTrait(new Trait(trait.def, trait.Degree, trait.ScenForced));
+        });
+        if (!rerolled)
+            Messages.Message("PawnEditor.OneTraitFailed".Translate(trait.LabelCap), MessageTypeDefOf.RejectInput, false);
+    }
+
+    private static bool IsSexualityTrait(TraitDef def) => def != null && SexualityTraitNames.Contains(def.defName);
+
+    /// <summary>A random trait the pawn doesn't have, other than the one removed and other than a sexuality.</summary>
+    private static bool GainOtherTrait(Pawn pawn, TraitDef removed)
+    {
+        var traits = pawn.story.traits;
+        for (var attempt = 0; attempt < MaxTraitFillAttempts; attempt++)
+        {
+            var trait = PawnGenerator.GenerateTraitsFor(pawn, 1, null, true).FirstOrFallback();
+            if (trait == null || trait.def == removed || IsSexualityTrait(trait.def) || traits.allTraits.Any(t => t.def == trait.def))
+                continue;
+            traits.GainTrait(trait);
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>Vanilla's sexuality roll, retried until it lands somewhere new (no trait counts: straight).</summary>
+    private static bool RerollSexuality(Pawn pawn, TraitDef removed)
+    {
+        for (var attempt = 0; attempt < MaxTraitFillAttempts; attempt++)
+        {
+            PawnGenerator.TryGenerateSexualityTraitFor(pawn, true);
+            var rolled = pawn.story.traits.allTraits.FirstOrDefault(t => IsSexualityTrait(t.def));
+            if (rolled == null || rolled.def != removed) return true;
+            pawn.story.traits.RemoveTrait(rolled, true);
+        }
+        return false;
     }
 
     /// <summary>Traits the reroll must not remove.</summary>

@@ -154,7 +154,7 @@ public class ListingMenu_Trait : ListingMenu<ListingMenu_Trait.TraitInfo>
         return result;
     }
 
-    private static void ApplyTraitDeltaAndRefresh(Pawn pawn, Action mutateTraits)
+    internal static void ApplyTraitDeltaAndRefresh(Pawn pawn, Action mutateTraits)
     {
         if (pawn == null || mutateTraits == null)
             return;

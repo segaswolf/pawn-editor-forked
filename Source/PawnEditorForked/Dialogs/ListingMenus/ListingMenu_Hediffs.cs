@@ -29,14 +29,57 @@ public class ListingMenu_Hediffs : ListingMenu<HediffDef>
         var label = labelOverrides.TryGetValue(d, out var overridden) ? overridden : d.LabelCap.ToString();
         return labelSuffixes.TryGetValue(d, out var suffix) ? label + suffix : label;
     };
-    private static readonly Func<HediffDef, string> descGetter = d =>
+    private static readonly Func<HediffDef, string> descGetter = Describe;
+
+    // What the hediff changes, under its description: part efficiency, capacities, pain, stats. The same
+    // entries as its info card (vanilla HediffStatsUtility), so modded implants show what they do before
+    // you add them, like the trait picker. Built once per def. Request: Mik (Steam, Nov).
+    private static readonly Dictionary<HediffDef, string> descCache = new();
+
+    internal static string Describe(HediffDef listed)
     {
+        if (listed == null) return null;
+        var def = ResolveSideDef(listed);
+        if (descCache.TryGetValue(def, out var text)) return text;
+
+        var sb = new System.Text.StringBuilder(def.Description);
         // Modules need a host part. Say it in the description so the user knows BEFORE clicking.
-        var moduleInfo = ModularModulesCompat.GetModule(ResolveSideDef(d));
-        return moduleInfo == null
-            ? d.Description
-            : d.Description + "\n\n" + "PawnEditor.ModuleRequires".Translate(ModularModulesCompat.RequirementLabel(moduleInfo));
-    };
+        var moduleInfo = ModularModulesCompat.GetModule(def);
+        if (moduleInfo != null)
+            sb.Append("\n\n").Append("PawnEditor.ModuleRequires".Translate(ModularModulesCompat.RequirementLabel(moduleInfo)));
+        var effects = EffectLines(def);
+        if (effects.Count > 0) sb.Append("\n");
+        foreach (var line in effects) sb.Append("\n").Append(line);
+
+        text = sb.ToString();
+        descCache[def] = text;
+        return text;
+    }
+
+    /// <remarks>
+    /// Without a pawn, vanilla only lists the stage of a single-stage hediff (HediffDef.SpecialDisplayStats);
+    /// the stages of a disease depend on its severity, so they're left out here too. Part efficiency comes
+    /// from addedPartProps, which vanilla only reads off an installed hediff.
+    /// </remarks>
+    private static List<string> EffectLines(HediffDef def)
+    {
+        var lines = new List<string>();
+        try
+        {
+            var efficiency = def.addedPartProps?.partEfficiency ?? 1f;
+            if (efficiency != 1f)
+                lines.Add("PartEfficiency".Translate() + ": " + efficiency.ToStringByStyle(ToStringStyle.PercentZero));
+            if (def.stages?.Count == 1)
+                foreach (var entry in HediffStatsUtility.SpecialDisplayStats(def.stages[0], null))
+                    lines.Add(entry.LabelCap + ": " + entry.ValueString);
+        }
+        catch (Exception ex)
+        {
+            // A mod hediff whose stats throw still gets its description.
+            Log.Warning($"[Pawn Editor] Stats of hediff {def.defName} failed, showing its description only: {ex.Message}");
+        }
+        return lines;
+    }
     private static readonly List<Filter<HediffDef>> filters;
 
     private static readonly HashSet<TechLevel> possibleTechLevels;
