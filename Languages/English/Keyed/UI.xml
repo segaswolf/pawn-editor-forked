@@ -530,6 +530,11 @@
     <PawnEditor.TraitKeptTargets>{0} (kept the one it clashed with)</PawnEditor.TraitKeptTargets>
     <PawnEditor.OneTrait>trait: {0}</PawnEditor.OneTrait>
     <PawnEditor.OneTrait.RightClick>Right-click to reroll just this trait.</PawnEditor.OneTrait.RightClick>
+    <PawnEditor.TraitLocked.Gene>Comes from the gene {0}: change the gene to change it.</PawnEditor.TraitLocked.Gene>
+    <PawnEditor.TraitLocked.Proficiency>A Progression: Education proficiency. Only Randomize > "Traits (including forced ones)" rerolls it.</PawnEditor.TraitLocked.Proficiency>
+    <PawnEditor.TraitLocked.Isekai>Follows the Isekai level, so it isn't rerolled.</PawnEditor.TraitLocked.Isekai>
+    <PawnEditor.TraitLocked.Backstory>Required by the backstory {0}. Only Randomize > "Traits (including forced ones)" rerolls it.</PawnEditor.TraitLocked.Backstory>
+    <PawnEditor.TraitLocked.PawnKind>Required for this kind of pawn ({0}). Only Randomize > "Traits (including forced ones)" rerolls it.</PawnEditor.TraitLocked.PawnKind>
     <PawnEditor.OneTraitFailed>Pawn Editor: couldn't find another trait to replace {0}, so it was kept.</PawnEditor.OneTraitFailed>
     <PawnEditor.ChildhoodBackstory>backstory - childhood only</PawnEditor.ChildhoodBackstory>
     <PawnEditor.AdulthoodBackstory>backstory - adulthood only</PawnEditor.AdulthoodBackstory>

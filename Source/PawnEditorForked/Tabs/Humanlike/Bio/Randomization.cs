@@ -251,6 +251,23 @@ public partial class TabWorker_Bio_Humanlike
         return pawn.story.traits.allTraits.Where(trait => !kept.Contains(trait)).ToList();
     }
 
+    /// <summary>Why the single reroll leaves this trait alone, for its tooltip; null when it doesn't.</summary>
+    /// <remarks>Same order as <see cref="KeptTraits"/>. Without it the tooltip just lacked the reroll line and
+    /// gave no reason (Segas, 23 Nov, an Undergrounder in pregame).</remarks>
+    internal static string RerollLockReason(Pawn pawn, Trait trait)
+    {
+        if (trait.sourceGene != null) return "PawnEditor.TraitLocked.Gene".Translate(trait.sourceGene.LabelCap);
+        if (ProgressionEducationCompat.IsProficiencyTrait(trait.def)) return "PawnEditor.TraitLocked.Proficiency".Translate();
+        if (IsekaiLevelingCompat.IsSystemTrait(trait.def)) return "PawnEditor.TraitLocked.Isekai".Translate();
+
+        var backstory = pawn.story.AllBackstories.FirstOrDefault(b =>
+            b.forcedTraits?.Any(forced => forced.def == trait.def && forced.degree == trait.Degree) == true);
+        if (backstory != null) return "PawnEditor.TraitLocked.Backstory".Translate(backstory.TitleCapFor(pawn.gender));
+        if (pawn.kindDef.forcedTraits?.Any(forced => forced.def == trait.def && forced.degree == trait.Degree) == true)
+            return "PawnEditor.TraitLocked.PawnKind".Translate(pawn.kindDef.LabelCap.Resolve());
+        return null;
+    }
+
     internal static string RerollTraitLabel(Trait trait) => "PawnEditor.OneTrait".Translate(trait.LabelCap);
 
     /// <summary>

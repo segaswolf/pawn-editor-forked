@@ -217,12 +217,14 @@ public partial class TabWorker_Bio_Humanlike
             OpenTraitMenu(pawn, trait);
     }
 
+    /// <summary>The game's tooltip, plus either the right-click hint or why the trait can't be rerolled.</summary>
     private static string TraitTip(Trait trait, Pawn pawn)
     {
         var tip = trait.TipString(pawn);
-        return RerollableTraits(pawn).Contains(trait)
-            ? tip + "\n\n" + "PawnEditor.OneTrait.RightClick".Translate().Colorize(ColoredText.SubtleGrayColor)
-            : tip;
+        var note = RerollableTraits(pawn).Contains(trait)
+            ? "PawnEditor.OneTrait.RightClick".Translate().Resolve()
+            : RerollLockReason(pawn, trait);
+        return note.NullOrEmpty() ? tip : tip + "\n\n" + note.Colorize(ColoredText.SubtleGrayColor);
     }
 
     /// <summary>Right-click on a trait: reroll just that one. Runs like a Randomize entry, so undo covers it.</summary>

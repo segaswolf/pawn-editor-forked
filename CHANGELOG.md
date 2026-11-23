@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 
 
+## [Unreleased]
+
+### Changed
+- **A trait that can't be rerolled on its own now says why** in its tooltip: it comes from a gene, a
+  backstory or the kind of pawn requires it, it's a Progression proficiency, or it follows the Isekai
+  level. Before, it just lacked the "Right-click to reroll" line, with no reason given.
+
 ## [v3.2.9] - 2026-11-22 — Rimpsyche, rerolling one trait, gear copy and paste
 
 ### Added
