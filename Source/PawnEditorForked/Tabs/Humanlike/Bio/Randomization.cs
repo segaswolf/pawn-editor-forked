@@ -32,6 +32,7 @@ public partial class TabWorker_Bio_Humanlike
         // One entry per trait the reroll may touch; the others stay as they are.
         foreach (var trait in RerollableTraits(pawn))
             yield return new(RerollTraitLabel(trait), () => RerollTrait(pawn, trait));
+        yield return new("PawnEditor.ExtraTrait".Translate(), () => AddRandomTrait(pawn));
         yield return new("Skills".Translate(), () => RandomizeSkills(pawn));
         yield return new("Backstory".Translate(), () => RandomizeBackstory(pawn));
         if (pawn.story.Childhood != null && pawn.story.Adulthood != null)
@@ -288,9 +289,19 @@ public partial class TabWorker_Bio_Humanlike
             Messages.Message("PawnEditor.OneTraitFailed".Translate(trait.LabelCap), MessageTypeDefOf.RejectInput, false);
     }
 
+    /// <summary>One more random trait, keeping all the others. Requested by 2ScoopsPlz (Steam, 13 Oct).</summary>
+    internal static void AddRandomTrait(Pawn pawn)
+    {
+        if (pawn?.story?.traits == null) return;
+        var added = false;
+        ListingMenu_Trait.ApplyTraitDeltaAndRefresh(pawn, () => added = GainOtherTrait(pawn, null));
+        if (!added)
+            Messages.Message("PawnEditor.ExtraTraitFailed".Translate(), MessageTypeDefOf.RejectInput, false);
+    }
+
     private static bool IsSexualityTrait(TraitDef def) => def != null && SexualityTraitNames.Contains(def.defName);
 
-    /// <summary>A random trait the pawn doesn't have, other than the one removed and other than a sexuality.</summary>
+    /// <summary>A random trait the pawn doesn't have, other than <paramref name="removed"/> (if any) and other than a sexuality.</summary>
     private static bool GainOtherTrait(Pawn pawn, TraitDef removed)
     {
         var traits = pawn.story.traits;

@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+- **Add one random trait** (requested by 2ScoopsPlz): Randomize > "one extra trait" gives the pawn one
+  more trait and keeps all the ones it has. Skill bonuses follow, and undo covers it.
+
 ### Changed
 - **A trait that can't be rerolled on its own now says why** in its tooltip: it comes from a gene, a
   backstory or the kind of pawn requires it, it's a Progression proficiency, or it follows the Isekai
