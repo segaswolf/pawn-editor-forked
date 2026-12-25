@@ -1,5 +1,4 @@
 using System;
-using System.Reflection;
 using System.Xml;
 using HarmonyLib;
 using Verse;
@@ -15,7 +14,10 @@ namespace PawnEditor;
 /// levels, spell points, passives, slots) lives in <c>ManaOdyssey.Core.CompManaCore</c> and is saved by its
 /// <c>PostExposeData</c>. There is no public API to capture it, so <see cref="CompScribe"/> copies it through that same
 /// save code. Its spells are not abilities and its health hediff saves nothing, so the comp is the whole of it.</para>
-/// <para>After loading, <c>SyncTraits</c> lets the core check the traits and its hediff, as it does when a pawn spawns.</para>
+/// <para>No <c>SyncTraits</c> after loading: the traits and the core's hediff are already copied with the rest of the pawn,
+/// and the core's own trait memo comes along, so they agree. Calling it on a pawn whose core was never rolled put
+/// freshly rolled magic traits on the copy that the original didn't have (caught by the duplicate and blueprint
+/// trait tests, 25 Dec).</para>
 /// <para>Known limit: a spell made in the Spellforge exists only in the save that forged it; a blueprint taken to
 /// another save loses it.</para>
 /// </remarks>
@@ -26,12 +28,11 @@ public static class ManaOdysseyCompat
     private const string BlueprintNode = "manaOdyssey";
 
     private static readonly Type CompType = AccessTools.TypeByName("ManaOdyssey.Core.CompManaCore");
-    private static readonly MethodInfo SyncTraitsMethod = CompType == null ? null : AccessTools.Method(CompType, "SyncTraits");
 
     public static bool Active => CompType != null;
 
-    /// <summary>For <see cref="ModCompatReport"/>: the comp and its trait sync were found.</summary>
-    public static bool Available => Active && SyncTraitsMethod != null;
+    /// <summary>For <see cref="ModCompatReport"/>: the comp was found; its own save code does the rest.</summary>
+    public static bool Available => Active;
 
     public static bool HasCore(Pawn pawn) => GetComp(pawn) != null;
 
@@ -48,10 +49,7 @@ public static class ManaOdysseyCompat
     {
         var comp = GetComp(pawn);
         if (comp == null || data.NullOrEmpty()) return;
-        Diagnostics.Run("Setting Mana Odyssey core", pawn, () =>
-        {
-            if (CompScribe.Load(comp, data)) SyncTraitsMethod?.Invoke(comp, null);
-        });
+        Diagnostics.Run("Setting Mana Odyssey core", pawn, () => { CompScribe.Load(comp, data); });
     }
 
     public static void CopyData(Pawn source, Pawn destination) => Apply(destination, Capture(source));
