@@ -6,6 +6,10 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Added
+- **Mana Odyssey support** (requested by Rox). Blueprints and duplicates now keep a mage's whole core:
+  refinement and stage, affinities, spells and their levels, spell points and passives. Spells made
+  in the Spellforge only exist in the save that forged them, so a blueprint taken to another save
+  doesn't bring those.
 - **Add one random trait** (requested by 2ScoopsPlz): Randomize > "one extra trait" gives the pawn one
   more trait and keeps all the ones it has. Skill bonuses follow, and undo covers it.
 

@@ -189,6 +189,7 @@ public static partial class PawnEditor
         RJWCompat.CopyData(source, newPawn);
         IsekaiLevelingCompat.CopyData(source, newPawn); // after traits: re-derives the rank trait
         RimPsycheCompat.CopyData(source, newPawn);      // after traits: the personality reads them
+        ManaOdysseyCompat.CopyData(source, newPawn);    // after traits: the core checks them
 
         // Miscellaneous fields too small for their own CopyDup_ method
         if (source.guest != null && newPawn.guest != null)

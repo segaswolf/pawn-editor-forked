@@ -196,6 +196,7 @@ public static partial class PawnBlueprintSaveLoad
             () => LoadProficiencies(pawn, root));  // Life Lessons
         IsekaiLevelingCompat.LoadBlueprint(pawn, root); // after traits: re-derives the rank trait
         RimPsycheCompat.LoadBlueprint(pawn, root);      // after traits: the personality reads them
+        ManaOdysseyCompat.LoadBlueprint(pawn, root);    // after traits: the core checks them
 
         // Ideo certainty LAST — other steps trigger ideo recalculation
         if (ModsConfig.IdeologyActive && pawn.ideo != null)

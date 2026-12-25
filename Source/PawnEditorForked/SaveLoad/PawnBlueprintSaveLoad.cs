@@ -97,6 +97,7 @@ public static partial class PawnBlueprintSaveLoad
         WriteProficiencies(writer, pawn);
         IsekaiLevelingCompat.WriteBlueprint(writer, pawn);
         RimPsycheCompat.WriteBlueprint(writer, pawn);
+        ManaOdysseyCompat.WriteBlueprint(writer, pawn);
         WriteModList(writer);
 
             writer.WriteEndElement(); // PawnBlueprint
