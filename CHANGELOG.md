@@ -3,7 +3,7 @@
 All notable changes to this project will be documented in this file.
 
 
-## [Unreleased]
+## [v3.2.10] - 2026-12-25 — Mana Odyssey, one extra trait, locked traits explained
 
 ### Added
 - **Mana Odyssey support** (requested by Rox). Blueprints and duplicates now keep a mage's whole core:
